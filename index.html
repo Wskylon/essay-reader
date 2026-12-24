@@ -1106,8 +1106,6 @@ textarea{font:inherit;color:inherit}
   const toTopEl = document.getElementById('toTop');
   const liveEl = document.getElementById('live');
   const skipLink = document.getElementById('skipLink');
-  const drawerRoot = document.getElementById('drawerRoot');
-  const drawerEl = document.getElementById('drawer');
   const themeColorMeta = document.getElementById('themeColorMeta');
   const confirmRoot = document.getElementById('confirmRoot');
   const confirmDialog = document.getElementById('confirmDialog');
@@ -1429,7 +1427,7 @@ textarea{font:inherit;color:inherit}
     return overlayOpen && (S.view === 'read' || S.view === 'reciteStudy') && isDesktop() && !isWide();
   }
   function updateInert() {
-    const modalLayer = drawerOpen || confirmOpen;
+    const modalLayer = confirmOpen;
     const ov = isOverlayActive();
     const layoutEl = document.querySelector('.layout');
     if (layoutEl) layoutEl.inert = modalLayer;
@@ -1437,10 +1435,9 @@ textarea{font:inherit;color:inherit}
     topbarEl.inert = modalLayer || ov;
     readingDockEl.inert = modalLayer || ov;
     toTopEl.inert = modalLayer || ov;
-    if (drawerRoot) drawerRoot.inert = confirmOpen; /* 抽屉已删除，元素可能不存在 */
   }
   function syncBodyLock() {
-    const lock = drawerOpen || confirmOpen || isOverlayActive();
+    const lock = confirmOpen || isOverlayActive();
     document.body.classList.toggle('lock', lock);
     updateInert();
   }
@@ -2025,22 +2022,7 @@ textarea{font:inherit;color:inherit}
     });
   }
 
-  /* ---------- 抽屉与弹窗 ---------- */
-  let drawerOpen = false, drawerTimer = 0, lastTrigger = null;
-  function drawerFocusable() {
-    return drawerEl.querySelectorAll('button:not([disabled]),[href],input:not([type="hidden"]),select,textarea,[tabindex]:not([tabindex="-1"])');
-  }
-  function openDrawer() { /* 设置抽屉已删除 */ }
-  function closeDrawer() { /* 设置抽屉已删除 */ }
-  function trapFocus(ev) {
-    const items = drawerFocusable();
-    if (!items.length) return;
-    const first = items[0], last = items[items.length - 1], active = document.activeElement;
-    if (ev.shiftKey) {
-      if (active === first || !drawerEl.contains(active)) { ev.preventDefault(); last.focus(); }
-    } else if (active === last || !drawerEl.contains(active)) { ev.preventDefault(); first.focus(); }
-  }
-
+  /* ---------- 确认弹窗 ---------- */
   let confirmOpen = false, confirmTimer = 0, confirmLastFocus = null, confirmCallback = null, confirmIsPaste = false;
   function openConfirmDialog(opts) {
     hideToast();
@@ -2075,7 +2057,7 @@ textarea{font:inherit;color:inherit}
       if (back && document.contains(back) && back.getClientRects().length) {
         try { back.focus({ preventScroll: true }); } catch (e) {}
       } else {
-        const fallback = mainInner.querySelector('[data-act="openDrawer"]') || topbarEl.querySelector('[data-act="openDrawer"]') || mainEl;
+        const fallback = mainEl;
         if (fallback) { try { fallback.focus({ preventScroll: true }); } catch (e) {} }
       }
     }
@@ -2385,7 +2367,6 @@ textarea{font:inherit;color:inherit}
   function renderTocRoute(state, shouldFocus, protectBrowser) {
     if (S.section === 'recite') { goReciteHome({ fromHistory: true }); return; }
     flushPositions();
-    closeDrawer(false);
     closeOverlayPanel(false);
     S.view = 'toc';
     S.id = null;
@@ -2411,7 +2392,6 @@ textarea{font:inherit;color:inherit}
     if (r.view === 'read') {
       if (S.view === 'read' && r.id === S.id) { updateScrollUI(); return; }
       closeOverlayPanel(false);
-      closeDrawer(false);
       wrongOnly = false;
       S.view = 'read';
       S.id = r.id;
@@ -2502,7 +2482,7 @@ textarea{font:inherit;color:inherit}
   }
   function handleTopbarAutoHide() {
     if (programmaticScrolling) return;
-    if (!isDesktop() && (S.view === 'read' || S.view === 'reciteStudy') && !drawerOpen && !confirmOpen) {
+    if (!isDesktop() && (S.view === 'read' || S.view === 'reciteStudy') && !confirmOpen) {
       const y = window.scrollY || 0;
       const dy = y - lastScrollY;
       lastScrollY = y;
@@ -2549,7 +2529,7 @@ textarea{font:inherit;color:inherit}
     const quizEl = document.getElementById('quiz'), vh = innerHeight;
     const quizInView = !!(quizEl && quizEl.getBoundingClientRect().top < vh - 80);
     const distBottom = (document.documentElement.scrollHeight || 0) - (y + vh);
-    toTopEl.classList.toggle('show', S.view === 'read' && longEnough && y > 320 && !quizInView && distBottom > 220 && !drawerOpen && !confirmOpen);
+    toTopEl.classList.toggle('show', S.view === 'read' && longEnough && y > 320 && !quizInView && distBottom > 220 && !confirmOpen);
 
     if (S.view === 'read') {
       const qTop = quizEl ? quizEl.getBoundingClientRect().top : Infinity;
@@ -3048,7 +3028,6 @@ textarea{font:inherit;color:inherit}
   }
 
   function askImportFromPayload(payload) {
-    if (drawerOpen) closeDrawer(false);
     let valid;
     try { valid = validateBackupPayload(payload); }
     catch (e) { showToast(e.message || '备份文件格式不正确。', { warn: true, duration: 5500 }); return; }
@@ -3142,8 +3121,6 @@ textarea{font:inherit;color:inherit}
     const act = actEl.dataset.act;
 
     if (act === 'back') { ev.preventDefault(); goToc(); }
-    else if (act === 'openDrawer') { ev.preventDefault(); openDrawer(actEl); }
-    else if (act === 'closeDrawer') { closeDrawer(true); }
     else if (act === 'togglePanel') { ev.preventDefault(); togglePanel(actEl); }
     else if (act === 'closePanel') { closeOverlayPanel(true); }
 
@@ -3227,11 +3204,6 @@ textarea{font:inherit;color:inherit}
     if (confirmOpen) {
       if (ev.key === 'Escape') { ev.preventDefault(); closeConfirm(true); }
       else if (ev.key === 'Tab') trapConfirmFocus(ev);
-      return;
-    }
-    if (drawerOpen) {
-      if (ev.key === 'Escape') { ev.preventDefault(); closeDrawer(true); }
-      else if (ev.key === 'Tab') trapFocus(ev);
       return;
     }
     if (isOverlayActive()) {
@@ -3876,7 +3848,7 @@ textarea{font:inherit;color:inherit}
     } else {
       progressFill.style.width = '0%';
       const dist = document.documentElement.scrollHeight - (y + innerHeight);
-      toTopEl.classList.toggle('show', y > 520 && dist > 160 && !drawerOpen && !confirmOpen);
+      toTopEl.classList.toggle('show', y > 520 && dist > 160 && !confirmOpen);
     }
   }
 
@@ -4022,7 +3994,6 @@ textarea{font:inherit;color:inherit}
     saveReciteNow();
 
     closeOverlayPanel(false);
-    closeDrawer(false);
     S.section = 'recite';
     S.view = 'reciteStudy';
     S.id = null;
@@ -4206,7 +4177,6 @@ textarea{font:inherit;color:inherit}
     const options = opts || {};
     saveReciteNow();
     stopSpeech();
-    closeDrawer(false);
     closeOverlayPanel(false);
 
     const rgid = options.gid !== undefined ? options.gid : (S.section === 'recite' ? S.rgid : null);
@@ -4286,7 +4256,6 @@ textarea{font:inherit;color:inherit}
   function goEssaysSection(opts) {
     const options = opts || {};
     leaveReciteToEssays();
-    closeDrawer(false);
     closeOverlayPanel(false);
     if (S.view !== 'toc') {
       S.view = 'toc'; S.id = null;
@@ -4313,7 +4282,6 @@ textarea{font:inherit;color:inherit}
   function applyReciteHistoryRoute(r, st) {
     saveReciteNow();
     stopSpeech();
-    closeDrawer(false);
     closeOverlayPanel(false);
     S.section = 'recite';
     S.id = null;
@@ -4722,7 +4690,7 @@ textarea{font:inherit;color:inherit}
 
   function handleReciteKeydown(ev) {
     if (S.section !== 'recite') return false;
-    if (confirmOpen || drawerOpen || isOverlayActive()) return false;
+    if (confirmOpen || isOverlayActive()) return false;
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return false;
 
     const k = ev.key;
