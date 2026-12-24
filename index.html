@@ -1191,7 +1191,7 @@ html[data-view="toc"] .toolbar-center{ display:none }
   min-height:0;
   margin:0 -8px;
   width:calc(100% + 16px);
-  padding:12px 8px!important;
+  padding:12px 8px;
   border-radius:var(--r-8);
   border-bottom:1px solid color-mix(in srgb, var(--border) 65%, transparent);
 }
@@ -1213,7 +1213,7 @@ html[data-view="toc"] .toolbar-center{ display:none }
 .toc-score.has{ color:var(--ok) }
 html[data-toc-compact="1"] .toc-summary,
 html[data-toc-compact="1"] .toc-time{ display:none }
-html[data-toc-compact="1"] .toc-item{ padding-top:11px!important; padding-bottom:11px!important; align-items:center }
+html[data-toc-compact="1"] .toc-item{ padding-top:11px; padding-bottom:11px; align-items:center }
 html[data-toc-compact="1"] .toc-num,
 html[data-toc-compact="1"] .toc-side{ padding-top:0 }
 html[data-toc-compact="1"] .toc-title{ font-size:15.5px; font-weight:500 }
@@ -1413,7 +1413,7 @@ html[data-toc-compact="1"] .toc-item[data-mark="1"] .toc-title{ font-weight:500 
   .to-top{ width:40px; height:40px; right:12px }
   .toast-root{ bottom:calc(80px + env(safe-area-inset-bottom)) }
   html[data-view="toc"] .toast-root{ bottom:calc(18px + env(safe-area-inset-bottom)) }
-  .toc-item{ grid-template-columns:22px minmax(0,1fr) auto; column-gap:8px; margin:0 -6px; width:calc(100% + 12px); padding-left:6px!important; padding-right:6px!important }
+  .toc-item{ grid-template-columns:22px minmax(0,1fr) auto; column-gap:8px; margin:0 -6px; width:calc(100% + 12px); padding-left:6px; padding-right:6px }
   .toc-title{ font-size:15.5px }
   html[data-toc-compact="1"] .toc-title{ font-size:15px }
 }
@@ -2602,6 +2602,89 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
 .set-row-line .switch{ flex:none }
 
 
+/* —— 15.30 弹窗 / 抽屉 / Toast 细节 —— */
+.modal-kicker[hidden]{ display:none }
+.modal{ width:min(100%, 380px); padding:24px 24px 20px }
+.modal-title{ font-family:var(--font-serif); font-size:19px; font-weight:500; line-height:1.35 }
+.modal-desc{ font-family:var(--font-ui); font-size:14px; line-height:1.6; color:var(--text-2) }
+.modal-actions{ gap:8px; margin-top:20px }
+.modal-btn{ min-width:92px }
+.modal-btn-primary[aria-busy="true"],
+.backup-btn[aria-busy="true"]{ opacity:.72; cursor:progress }
+.modal-btn:disabled{ background:var(--bg-side); color:var(--text-3); border-color:var(--border-soft) }
+.modal-btn-primary:disabled{ background:var(--primary); color:var(--primary-fg); border-color:var(--primary); opacity:.72 }
+
+.set-value{ color:var(--text-2) }
+.font-range{ accent-color:var(--ctl-on) }
+.set-hint-tight{ margin-top:0 }
+.set-title{ font-weight:500; color:var(--text) }
+.set-section{ border-top-color:var(--border-soft) }
+.drawer-head .btn{ min-height:var(--ctl-h); padding:0 12px; border:1px solid var(--border); border-radius:var(--r-8); background:var(--surface); color:var(--text) }
+.drawer-head .btn:hover{ background:var(--bg-side); border-color:var(--border-strong) }
+
+/* —— 15.31 空状态与错误态 —— */
+.r-empty{ padding:28px 8px; color:var(--text-3); font-size:13px; line-height:1.7 }
+.empty p{ color:var(--text-3) }
+.import-error{ color:var(--err-fg) }
+
+
+/* —— 15.32 边角状态 —— */
+.r-hint-holder{ pointer-events:none }
+.r-reveal-inline{ position:static; transform:none; display:inline-block; margin-top:14px; left:auto; top:auto }
+.r-hint-cta{ text-align:center; margin-top:10px }
+.r-nowrap{ white-space:nowrap }
+
+/* 空状态：统一「现在还没有 X」+ 主操作 */
+.r-empty,
+.empty{
+  color:var(--text-3); font-size:13px; line-height:1.7;
+}
+.r-empty::before{ content:""; display:block; width:24px; height:1px; margin:0 auto 12px; background:var(--border-strong) }
+
+/* 骨架屏（本项目为纯本地静态，无异步加载；保留类供后续扩展） */
+.skeleton{ background:var(--bg-hover); border-radius:var(--r-4); animation:skeleton-pulse 1.2s ease-in-out infinite }
+@keyframes skeleton-pulse{ 0%,100%{ opacity:.6 } 50%{ opacity:1 } }
+
+/* 错误态：浅底深字 */
+.import-error{ color:var(--err-fg); background:var(--err-bg); padding:6px 10px; border-radius:var(--r-8); margin-top:8px }
+.import-error:empty{ display:none }
+.quiz-msg{ color:var(--err-fg) }
+.toast.is-warn{ background:var(--err-bg); color:var(--err-fg) }
+
+/* disabled 态：清晰可辨 */
+button:disabled{ color:var(--text-3) }
+.r-btn:disabled,
+.quiz-btn:disabled,
+.backup-btn:disabled{ background:var(--bg-side); border-color:var(--border-soft); color:var(--text-3); opacity:1 }
+.tool-btn:disabled{ opacity:.4 }
+.r-chip:disabled{ color:var(--text-3); opacity:.5 }
+
+/* 焦点不可见时不显示环（容器型 tabindex=-1） */
+[tabindex="-1"]:focus:not(:focus-visible){ outline:none }
+
+/* 触屏：行内次级操作常显（不藏 hover） */
+@media (hover:none){
+  .study-btn,
+  .r-mark-btn,
+  .r-crumb-btn,
+  .r-tool-btn{ opacity:1 }
+}
+
+/* 减少动效：完整支持 */
+@media (prefers-reduced-motion:reduce){
+  .skeleton{ animation:none; opacity:1 }
+  .toast{ animation:none }
+  .modal,
+  .drawer,
+  .scrim,
+  .modal-scrim,
+  .panel-scrim{ transition:none }
+  .prose p{ transition:none }
+  .prose p.is-flash{ background:transparent; box-shadow:none }
+  *{ scroll-behavior:auto }
+}
+
+
 </style>
 </head>
 
@@ -2671,7 +2754,7 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
 <div class="modal-root" hidden id="confirmRoot">
   <div class="modal-scrim" data-act="cancelReview"></div>
   <div aria-describedby="confirmDesc" aria-labelledby="confirmTitle" aria-modal="true" class="modal" id="confirmDialog" role="dialog" tabindex="-1">
-    <p class="modal-kicker">REVIEW LOG</p>
+    <p class="modal-kicker" id="confirmKicker" hidden></p>
     <h2 class="modal-title" id="confirmTitle">确认已复习？</h2>
     <p class="modal-desc" id="confirmDesc"></p>
     <div class="import-paste-wrap" hidden id="importPasteWrap">
@@ -3863,7 +3946,9 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
       if (gc) gc.textContent = n + ' 篇';
     }
     const filtering = !!q || activeFilter !== 'all';
-    tocCountEl.textContent = filtering ? ('搜索结果 · 找到 ' + visibleTotal + ' / ' + ESSAYS.length + ' 篇') : ('全部文章 · ' + ESSAYS.length + ' 篇');
+    tocCountEl.textContent = filtering
+      ? ('搜索结果 · 找到 ' + (Number(visibleTotal) || 0) + ' / ' + ESSAYS.length + ' 篇')
+      : ('全部文章 · ' + ESSAYS.length + ' 篇');
     searchClearEl.hidden = !q;
     document.querySelectorAll('[data-filter]').forEach(function (btn) {
       btn.setAttribute('aria-pressed', String(btn.dataset.filter === activeFilter));
@@ -4316,7 +4401,7 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
         '<div class="set-util-row"><button type="button" class="backup-btn" data-act="toggleFullscreen" data-fullscreen-label>全屏阅读</button>' +
         '<button type="button" class="backup-btn" data-act="resetTypography">重置字号版式</button></div></div>' +
       '<div class="set-section"><div class="set-head"><span class="set-title">学习记录备份</span></div>' +
-        '<p class="set-hint" style="margin-top:0">用于手机和电脑互传，或在清理浏览器前备份：包含阅读位置、复习次数、重点、做题记录、长难句背诵进度和版式设置，不包含也不会修改文章内容或句子。</p>' +
+        '<p class="set-hint set-hint-tight">包含阅读位置、复习次数、重点、做题与背诵记录和版式设置；不含文章与句子内容。</p>' +
         '<div class="backup-grid">' +
           '<button type="button" class="backup-btn" data-act="exportBackup">导出备份文件</button>' +
           '<button type="button" class="backup-btn" data-act="importBackup">从文件导入</button>' +
@@ -4412,7 +4497,7 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
     confirmLastFocus = document.activeElement;
     confirmCallback = opts.onConfirm || null;
     confirmIsPaste = !!opts.paste;
-    confirmKicker.textContent = opts.kicker || 'CONFIRM';
+    confirmKicker.textContent = ''; /* 英文 kicker 装饰已移除，标题即语义 */
     confirmTitle.textContent = opts.title || '请确认';
     confirmDesc.textContent = opts.desc || '';
     confirmPrimaryBtn.textContent = opts.confirmLabel || '确认';
@@ -4444,8 +4529,24 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
       }
     }
   }
+  let confirmBusy = false;
+  function setConfirmBusy(on, label) {
+    confirmBusy = !!on;
+    if (!confirmPrimaryBtn) return;
+    if (on) {
+      if (!confirmPrimaryBtn.dataset.baseLabel) confirmPrimaryBtn.dataset.baseLabel = confirmPrimaryBtn.textContent;
+      confirmPrimaryBtn.textContent = label || '处理中…';
+      confirmPrimaryBtn.disabled = true;
+      confirmPrimaryBtn.setAttribute('aria-busy', 'true');
+    } else {
+      confirmPrimaryBtn.textContent = confirmPrimaryBtn.dataset.baseLabel || '确认';
+      confirmPrimaryBtn.disabled = false;
+      confirmPrimaryBtn.removeAttribute('aria-busy');
+      delete confirmPrimaryBtn.dataset.baseLabel;
+    }
+  }
   function runConfirmAction() {
-    if (!confirmOpen) return;
+    if (!confirmOpen || confirmBusy) return; /* 防连点 */
     const cb = confirmCallback;
     if (confirmIsPaste) {
       const text = importPasteText.value.trim();
@@ -4453,16 +4554,20 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
         if (!text) throw new Error('请先粘贴备份文本。');
         const parsed = JSON.parse(text);
         const valid = validateBackupPayload(parsed);
-        closeConfirm(false);
-        applyImportedBackup(valid);
+        setConfirmBusy(true, '正在恢复…');
+        setTimeout(function () { closeConfirm(false); applyImportedBackup(valid); }, 0);
       } catch (err) {
         importPasteError.textContent = err && err.message ? err.message : '备份文本格式不正确，请检查是否完整复制。';
         importPasteText.focus();
       }
       return;
     }
-    closeConfirm(false);
-    if (cb) cb();
+    setConfirmBusy(true, '处理中…');
+    setTimeout(function () {
+      closeConfirm(false);
+      setConfirmBusy(false);
+      if (cb) cb();
+    }, 0);
   }
   function confirmFocusable() {
     return confirmDialog.querySelectorAll('button:not([disabled]),textarea:not([disabled]),input:not([type="hidden"]),[tabindex]:not([tabindex="-1"])');
@@ -5324,7 +5429,27 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
     }
   }
 
-  function exportBackup() {
+  function withPending(btn, label, fn) {
+    if (!btn || btn.dataset.busy === '1') return; /* 防连点 */
+    const base = btn.textContent;
+    const w = btn.offsetWidth;
+    btn.dataset.busy = '1';
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.textContent = label;
+    if (w) btn.style.minWidth = w + 'px'; /* 固定宽度，pending 时不抖动 */
+    setTimeout(function () {
+      try { fn(); } finally {
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        btn.textContent = base;
+        btn.style.minWidth = '';
+        delete btn.dataset.busy;
+      }
+    }, 0);
+  }
+
+  function exportBackup(btn) {
     const data = JSON.stringify(collectBackup(), null, 2);
     try {
       const blob = new window.Blob([data], { type: 'application/json;charset=utf-8' });
@@ -5553,8 +5678,8 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
     else if (act === 'jumpPara') { ev.preventDefault(); jumpToPara(Number(actEl.dataset.p)); }
     else if (act === 'cancelReview') { ev.preventDefault(); closeConfirm(true); }
     else if (act === 'confirmReview') { ev.preventDefault(); runConfirmAction(); }
-    else if (act === 'exportBackup') { exportBackup(); }
-    else if (act === 'copyBackup') { copyBackup(); }
+    else if (act === 'exportBackup') { withPending(actEl, '导出中…', function () { exportBackup(); }); }
+    else if (act === 'copyBackup') { withPending(actEl, '复制中…', function () { copyBackup(); }); }
     else if (act === 'importBackup') { importFileEl.value = ''; importFileEl.click(); }
     else if (act === 'pasteBackup') {
       closeDrawer(false);
@@ -5909,7 +6034,7 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
     }
     if (mode === 'initial' || (mode === 'mask' && rTempHint)) {
       return '<p class="r-en-text r-hint-text" aria-label="首字母提示，点击显示完整原句">' + hintHTML(item.en) + '</p>' +
-        '<div style="pointer-events:none"><span class="r-reveal-hint" style="position:static;transform:none;display:inline-block;margin-top:14px;left:auto;top:auto">首字母提示 · 点击或按空格看原句</span></div>';
+        '<div class="r-hint-holder"><span class="r-reveal-hint r-reveal-inline">首字母提示 · 点击或按空格看原句</span></div>';
     }
     if (mode === 'mask') {
       const w = rWordCount(item.en);
@@ -5920,7 +6045,7 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
         '<p class="r-mask-text">英文已隐藏 · 试着把整句背出来</p>' +
         '<p class="r-mask-sub">上方有知识点和出处提示 · 点击此处或按空格核对原句</p>' +
         '</div>' +
-        '<div style="text-align:center;margin-top:10px"><button type="button" class="r-chip" data-ract="rTempHint">给首字母提示</button></div>';
+        '<div class="r-hint-cta"><button type="button" class="r-chip" data-ract="rTempHint">给首字母提示</button></div>';
     }
     return '<p class="r-en-text is-blur">' + esc(item.en) + '</p><span class="r-reveal-hint">点击或按空格显示原句</span>';
   }
@@ -6383,7 +6508,7 @@ html[data-view="toc"] .sidebar > nav[aria-label="文章目录"]{ display:none }
       '<div id="reciteStage" tabindex="-1">' +
       '<article class="r-study-card">' +
         '<div class="r-card-meta">' +
-          '<div class="r-meta-left">#' + pad(item.no) + ' · ' + esc(item.src || '') + '<span style="white-space:nowrap"> · ' + rWordCount(item.en) + ' 词</span></div>' +
+          '<div class="r-meta-left">#' + pad(item.no) + ' · ' + esc(item.src || '') + '<span class="r-nowrap"> · ' + rWordCount(item.en) + ' 词</span></div>' +
           '<div class="r-meta-right">' +
             '<span class="r-status-pill lv-' + lv + '" id="reciteStatusPill">' + rStatusText(lv) + '</span>' +
             '<button type="button" class="r-mark-btn" data-ract="rMark" aria-pressed="' + rMarked(item.no) + '" aria-label="' + (rMarked(item.no) ? '取消重点' : '标为重点') + '" title="重点">' + icon('star') + '<span>' + (rMarked(item.no) ? '重点' : '星标') + '</span></button>' +
