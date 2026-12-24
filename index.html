@@ -4205,11 +4205,7 @@ textarea{font:inherit;color:inherit}
     const posToRestore = options.pos || (curState && curState.rPos) || loadRecitePos();
 
     if (options.fromHistory) {
-      paint();
-      afterPaintScroll(posToRestore.win || 0, posToRestore.side || 0, function () {
-        updateScrollUI();
-        restoreReciteHomeFocus(options.restoreFocus !== false);
-      }, true);
+      repaintReciteHome(posToRestore, options.restoreFocus !== false, true);
       return;
     }
 
@@ -4228,11 +4224,15 @@ textarea{font:inherit;color:inherit}
       return;
     }
     pushReciteState(targetHash, { view: 'reciteHome', rgid: validGid, rPos: posToRestore }, false);
+    repaintReciteHome(posToRestore, options.restoreFocus !== false);
+  }
+
+  function repaintReciteHome(pos, restoreFocus, protectBrowser) {
     paint();
-    afterPaintScroll(posToRestore.win || 0, posToRestore.side || 0, function () {
+    afterPaintScroll(pos.win || 0, pos.side || 0, function () {
       updateScrollUI();
-      restoreReciteHomeFocus(options.restoreFocus !== false);
-    });
+      restoreReciteHomeFocus(restoreFocus);
+    }, protectBrowser);
   }
 
   function fallbackReciteHomePush(hash, st, pos) {
