@@ -2156,12 +2156,15 @@ textarea{font:inherit;color:inherit}
     try { if (history.state && Object.prototype.hasOwnProperty.call(history.state, 'usr')) base.usr = history.state.usr; } catch (e) {}
     return Object.assign(base, extra);
   }
-  function pushRoute(hash, state, replace) {
+  function commitPositionBeforeRoute() {
     clearTimeout(posCommitTimer);
     capturePositionNow();
     flushPositions();
     beginRouteTransition();
     saveTocPositionNow();
+  }
+  function pushRoute(hash, state, replace) {
+    commitPositionBeforeRoute();
     try {
       if (replace) history.replaceState(state, '', hash); else history.pushState(state, '', hash);
       return true;
@@ -2330,11 +2333,7 @@ textarea{font:inherit;color:inherit}
   function goToc(opts) {
     if (S.section === 'recite') { goReciteHome(opts || {}); return; }
     const options = opts || {};
-    clearTimeout(posCommitTimer);
-    capturePositionNow();
-    flushPositions();
-    beginRouteTransition();
-    saveTocPositionNow();
+    commitPositionBeforeRoute();
     if (options.focusSearch) pendingTocFocus = 'search';
 
     const steps = Math.max(0, Number(history.state && history.state.stepsFromToc) || 0);
