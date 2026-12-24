@@ -1105,7 +1105,6 @@ textarea{font:inherit;color:inherit}
     }, 0);
     STATS.set(e.id, { words: w, minutes: Math.max(1, Math.ceil(w / WORDS_PER_MIN)) });
   });
-  const statOf = function (e) { return STATS.get(e.id) || { words: 0, minutes: 1 }; };
 
   /* ---------- DOM ---------- */
   const root = document.documentElement;
@@ -1161,7 +1160,6 @@ textarea{font:inherit;color:inherit}
   const KEY_POS = 'reader.positions';
   const KEY_LAST = 'reader.lastRead';
   const KEY_RECITE = 'reader.recite.v1';
-  const FONT_STEPS = ['s', 'm', 'l'];
   const THEME_PREF = ['auto', 'light', 'dark'];
   const LINE_HEIGHTS = ['1.62', '1.76', '1.94'];
   const MEASURES = { narrow: 30, standard: 34, wide: 40 };
@@ -1202,7 +1200,6 @@ textarea{font:inherit;color:inherit}
     });
   }
   function pad(n) { return String(n).padStart(2, '0'); }
-  function fmtNum(n) { return n.toLocaleString('en-US'); }
   function isDesktop() { return mqDesktop.matches; }
   function isWide() { return mqWide.matches; }
   function isTabletOverlay() { return isDesktop() && !isWide() && (S.view === 'read' || S.view === 'reciteStudy'); }
@@ -1255,7 +1252,6 @@ textarea{font:inherit;color:inherit}
   let pendingTocFocus = null;
 
   const S = { view: 'toc', id: null, passageY: 0, section: 'essays', rgid: null, rid: null };
-  let suppressPosUntil = 0;
   let posSaveTimer = 0, posCommitTimer = 0, routeEpoch = 0;
   let posDirty = false;
   let lastSidebarScroll = 0;
@@ -1680,12 +1676,6 @@ textarea{font:inherit;color:inherit}
     syncStudyUI();
   }
 
-  function quizHasWrong(e) {
-    const st = quizStore[e.id];
-    if (!e.quiz || !st || !st.submitted) return false;
-    return quizResult(e, st).correct < e.quiz.length;
-  }
-
   function matchesFilter(e) {
     if (activeFilter === 'marked') return isMarked(e.id);
     return true;
@@ -1998,23 +1988,6 @@ textarea{font:inherit;color:inherit}
     return '<section class="home-panel" aria-label="文章列表"><div class="empty-state">' + icon('book') + '</div></section>';
   }
 
-  function toolbarHTML() {
-    return '<div class="toolbar">' +
-      '<div class="toolbar-left">' +
-        '<button type="button" class="btn btn-panel" data-act="togglePanel" aria-label="打开或收起目录" aria-expanded="' + panelOpen + '">' + icon('menu') + '<span>目录</span></button>' +
-        '<span class="pct" id="pct" aria-hidden="true">正文 0%</span>' +
-      '</div>' +
-      '<div class="toolbar-center" aria-label="阅读导航">' +
-        '<button type="button" class="tool-btn nav-step" data-act="stepPrev" title="上一篇" aria-label="上一篇"><span class="nav-word">上一篇</span><span class="nav-icon" aria-hidden="true">‹</span></button>' +
-        '<button type="button" class="tool-btn" data-act="jumpPassage" title="跳到正文">原文</button>' +
-        '<button type="button" class="tool-btn" data-act="jumpQuiz" title="跳到练习">练习</button>' +
-        '<button type="button" class="tool-btn nav-step" data-act="stepNext" title="下一篇" aria-label="下一篇"><span class="nav-word">下一篇</span><span class="nav-icon" aria-hidden="true">›</span></button>' +
-      '</div>' +
-      '<div class="toolbar-right" aria-label="阅读设置">' +
-      '</div>' +
-    '</div>';
-  }
-
   /* —— 更多菜单：Portal 挂 body，支持 ↑↓ / Enter / Esc，关闭后焦点回到触发钮 —— */
   let moreMenuEl = null;
   let moreMenuTrigger = null;
@@ -2074,13 +2047,6 @@ textarea{font:inherit;color:inherit}
   }
 
   /* ---------- 阅读设置抽屉 ---------- */
-  function segButtons(kind, items, current, label) {
-    return '<div class="seg-grid' + (items.length === 2 ? ' two' : '') + '" role="group" aria-label="' + label + '">' +
-      items.map(function (it) {
-        const attr = kind === 'theme' || kind === 'font' ? 'data-act="' + kind + '" data-val="' + it[0] + '"' : 'data-setting="' + kind + '" data-val="' + it[0] + '"';
-        return '<button type="button" class="opt-btn" ' + attr + ' aria-pressed="' + (String(it[0]) === String(current)) + '">' + it[1] + '</button>';
-      }).join('') + '</div>';
-  }
   function buildDrawerHTML() { return ''; } /* 设置抽屉已删除 */
 
   function syncControls() {
@@ -3099,26 +3065,6 @@ textarea{font:inherit;color:inherit}
     }
   }
 
-  function withPending(btn, label, fn) {
-    if (!btn || btn.dataset.busy === '1') return; /* 防连点 */
-    const base = btn.textContent;
-    const w = btn.offsetWidth;
-    btn.dataset.busy = '1';
-    btn.disabled = true;
-    btn.setAttribute('aria-busy', 'true');
-    btn.textContent = label;
-    if (w) btn.style.minWidth = w + 'px'; /* 固定宽度，pending 时不抖动 */
-    setTimeout(function () {
-      try { fn(); } finally {
-        btn.disabled = false;
-        btn.removeAttribute('aria-busy');
-        btn.textContent = base;
-        btn.style.minWidth = '';
-        delete btn.dataset.busy;
-      }
-    }, 0);
-  }
-
   function exportBackup(btn) {
     const data = JSON.stringify(collectBackup(), null, 2);
     try {
@@ -3184,23 +3130,6 @@ textarea{font:inherit;color:inherit}
     reader.onerror = function () { showToast('读取备份文件失败。', { warn: true }); };
     reader.readAsText(file);
   }
-
-  /* ---------- 其他工具动作 ---------- */
-  async function toggleFullscreen() {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-      else showToast('当前浏览器不支持网页全屏，可试试增大字号和「宽栏」获得更大阅读区。', { duration: 5000 });
-    } catch (e) {
-      showToast('浏览器拦截了全屏请求；你仍可使用宽栏与更大字号。', { duration: 5000 });
-    }
-    syncFullscreenLabel();
-  }
-  function syncFullscreenLabel() {
-    const btn = document.querySelector('[data-fullscreen-label]');
-    if (btn) btn.textContent = document.fullscreenElement ? '退出全屏' : '全屏阅读';
-  }
-  document.addEventListener('fullscreenchange', syncFullscreenLabel);
 
   function isEditable(el) {
     if (!el) return false;
@@ -3525,7 +3454,7 @@ textarea{font:inherit;color:inherit}
   let rSpeakingNo = null, rSpeechToken = 0;
   let lastGradeSnap = null, noteSaveTimer = 0, rSkipUnloadFlush = false;
   let reciteToolsEl = null;
-  let reciteNavEl = null, reciteListEl = null, reciteCountEl = null, reciteSideSumEl = null;
+  let reciteNavEl = null, reciteListEl = null, reciteCountEl = null;
   let essayToolsEl = null, essayNavEl = null, sectionSwitchEl = null, essayDockHTML = '';
 
   function defaultReciteData() {
@@ -3631,28 +3560,8 @@ textarea{font:inherit;color:inherit}
     RECITE_ITEMS.forEach(function (it) { st[rLevel(it.no)]++; });
     return st;
   }
-  function rWordCount(en) { return (String(en).match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) || []).length; }
-
-  function iconVolume() {
-    return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg>';
-  }
   function iconEye() {
     return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
-  }
-
-  /* ---------- 首字母提示（不改原句文本，仅生成提示视图） ---------- */
-  function hintHTML(en) {
-    let out = '', last = 0, m;
-    const re = /[A-Za-z]+(?:['’][A-Za-z]+)?/g;
-    while ((m = re.exec(en)) !== null) {
-      out += esc(en.slice(last, m.index));
-      const w = m[0], letters = w.replace(/[^A-Za-z]/g, '');
-      const width = Math.max(1.4, Math.min(letters.length * 0.48, 5.2)).toFixed(2);
-      out += '<span class="r-hint-w"><span class="r-hint-c">' + esc(w.charAt(0)) + '</span><span class="r-hint-line" aria-hidden="true" style="width:' + width + 'em"></span></span>';
-      last = m.index + w.length;
-    }
-    out += esc(en.slice(last));
-    return out;
   }
 
   function isEnShown() {
@@ -3663,10 +3572,6 @@ textarea{font:inherit;color:inherit}
   function enBoxInnerHTML(item) {
     if (isEnShown()) return '<p class="r-en-text">' + esc(item.en) + '</p>';
     return '<p class="r-en-text is-blur" aria-hidden="true">' + esc(item.en) + '</p><span class="r-reveal-pill">点击显示</span>';
-  }
-
-  function maskModeLabel(m) {
-    return m === 'full' ? '全文熟读' : (m === 'blur' ? '模糊回忆' : (m === 'mask' ? '隐藏英文' : '首字母提示'));
   }
 
   /* ---------- 侧栏挂载与切换 ---------- */
@@ -3709,13 +3614,12 @@ textarea{font:inherit;color:inherit}
     reciteNavEl.className = 'recite-nav';
     reciteNavEl.setAttribute('aria-label', '长难句知识点分组');
     reciteNavEl.hidden = true;
-    reciteNavEl.innerHTML = '<p class="toc-count" id="reciteCount"></p><div id="reciteSideSum"></div><div id="reciteList" tabindex="-1"></div>';
+    reciteNavEl.innerHTML = '<p class="toc-count" id="reciteCount"></p><div id="reciteList" tabindex="-1"></div>';
     if (essayNavEl && essayNavEl.parentNode) essayNavEl.parentNode.insertBefore(reciteNavEl, essayNavEl.nextSibling);
     else sidebarEl.appendChild(reciteNavEl);
 
     reciteListEl = reciteNavEl.querySelector('#reciteList');
     reciteCountEl = reciteNavEl.querySelector('#reciteCount');
-    reciteSideSumEl = reciteNavEl.querySelector('#reciteSideSum');
 
     sidebarEl.addEventListener('scroll', function () {
       if (S.section === 'recite' && isDesktop()) {
@@ -3847,21 +3751,6 @@ textarea{font:inherit;color:inherit}
     measureChrome();
   }
 
-  function updateReciteSideSum() {
-    if (!reciteSideSumEl || !rData) return;
-    const st = rStats(), total = RECITE_ITEMS.length || 1;
-    const lastNo = rData.last && reciteByNo.has(rData.last) ? rData.last : RECITE_ITEMS[0].no;
-    const pct = Math.round(st[3] / total * 100);
-    reciteSideSumEl.innerHTML = '<div class="r-side-summary">' +
-      '<div class="r-side-sum-top"><span>已背熟进度</span><strong>' + st[3] + ' / ' + RECITE_ITEMS.length + '</strong></div>' +
-      '<div class="r-mini-track"><span style="width:' + pct + '%"></span></div>' +
-      '<div class="r-side-sum-btns">' +
-        '<button type="button" class="r-side-continue" data-ract="rContinueLast">' + (st[3] || st[1] || st[2] || rCount(lastNo) ? '继续 #' + pad(lastNo) : '从 #01 开始') + '</button>' +
-        '<button type="button" data-ract="rShuffleAll">乱序抽背</button>' +
-      '</div>' +
-    '</div>';
-  }
-
   function updateReciteSidebarState() {
     if (!reciteListEl || !rData) return;
     reciteListEl.querySelectorAll('.r-item[data-rno]').forEach(function (a) {
@@ -3906,11 +3795,6 @@ textarea{font:inherit;color:inherit}
     }
   }
 
-  /* ---------- 顶部工具条（桌面）与底部单手栏（手机） ---------- */
-  function reciteToolbarHTML() {
-    return '';
-  }
-
   function syncReciteDock() {
     if (!readingDockEl) return;
     if (S.section !== 'recite' || S.view !== 'reciteStudy') {
@@ -3946,19 +3830,6 @@ textarea{font:inherit;color:inherit}
   }
 
   /* ---------- 专注背诵卡片 ---------- */
-  function currentQueueLabel() {
-    const n = rSession.queue.length || 1;
-    let name = '当前队列';
-    if (rSession.scope === 'group') {
-      const g = reciteGroupById.get(rSession.gid);
-      name = g ? '本组 · ' + g.title : '本组';
-    } else if (rSession.scope === 'all') name = '全部句子';
-    else if (rSession.scope === 'unmastered') name = '未背熟';
-    else if (rSession.scope === 'marked') name = '重点句';
-    else if (rSession.scope === 'filter') name = '筛选结果';
-    return { name: name + ' · ' + n + ' 句', pos: (rSession.idx + 1) + ' / ' + n };
-  }
-
   function roundDoneHTML() {
     const q = rSession.queue || [];
     const lvCount = { 0: 0, 1: 0, 2: 0, 3: 0 };
