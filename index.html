@@ -2684,12 +2684,17 @@ textarea{font:inherit;color:inherit}
   }
 
   /* ---------- 做题 ---------- */
-  function pickOption(btn) {
-    if (S.view !== 'read' || S.id == null) return;
+  function activeQuizContext() {
+    if (S.view !== 'read' || S.id == null) return null;
     const e = byId.get(S.id);
-    if (!e || !e.quiz) return;
+    if (!e || !e.quiz) return null;
     const st = quizStateFor(e);
-    if (st.submitted) return;
+    return st.submitted ? null : { e: e, st: st };
+  }
+  function pickOption(btn) {
+    const ctx = activeQuizContext();
+    if (!ctx) return;
+    const e = ctx.e, st = ctx.st;
     const qi = Number(btn.dataset.qi), oi = Number(btn.dataset.oi);
     if (!(qi >= 0 && qi < e.quiz.length) || !(oi >= 0 && oi < e.quiz[qi].opts.length)) return;
     st.picks[qi] = oi;
@@ -2712,11 +2717,9 @@ textarea{font:inherit;color:inherit}
   }
 
   function submitQuiz() {
-    if (S.view !== 'read' || S.id == null) return;
-    const e = byId.get(S.id);
-    if (!e || !e.quiz) return;
-    const st = quizStateFor(e);
-    if (st.submitted) return;
+    const ctx = activeQuizContext();
+    if (!ctx) return;
+    const e = ctx.e, st = ctx.st;
 
     const missing = [];
     for (let i = 0; i < e.quiz.length; i++) if (st.picks[i] == null) missing.push(i);
