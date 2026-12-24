@@ -182,7 +182,6 @@ textarea{font:inherit;color:inherit}
 .bar-count{font-size:11px;line-height:1.2;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .bar-essay{max-width:100%;font-size:13px;line-height:1.3;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-title{font-size:14px;font-weight:600;color:var(--ink)}
-.bar-right{display:flex;align-items:center;gap:4px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border-radius:var(--radius-pill);font-size:13px;color:var(--ink-2);transition:background 180ms var(--ease-standard),color 180ms var(--ease-standard),transform 90ms var(--ease-standard)}
 .btn:hover{background:var(--hover);color:var(--ink)}
 .btn-quiz-jump{color:var(--accent);background:var(--accent-soft)}
@@ -190,7 +189,6 @@ textarea{font:inherit;color:inherit}
 .btn-mark{width:34px;padding:0}
 .btn-mark.is-on,.btn-mark.is-marked{color:var(--accent)}
 .btn-mark.is-on .icon,.btn-mark.is-marked .icon{fill:currentColor}
-.btn-aa{font-family:var(--font-serif);font-size:15px}
 
 /* ---------- 5. 侧栏：模式切换 / 筛选 / 目录 ---------- */
 .sidebar-chrome{display:flex;flex-direction:column;gap:10px;padding:18px 16px 8px}
@@ -220,7 +218,6 @@ textarea{font:inherit;color:inherit}
 .toc-item[aria-current="page"]{background:var(--groove)}
 .toc-item[aria-current="page"] .toc-num{color:var(--accent)}
 .toc-item[aria-current="page"] .toc-title{font-weight:600}
-.toc-side{display:none}
 .toc-mark-btn{flex:none;width:34px;height:34px;margin-right:4px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-pill);color:var(--ink-3);transition:color 180ms var(--ease-standard),background 180ms var(--ease-standard),transform 90ms var(--ease-standard)}
 .toc-mark-btn:hover{background:var(--hover);color:var(--ink-2)}
 .toc-mark-btn.is-on,.toc-mark-btn[aria-pressed="true"]{color:var(--accent)}
@@ -277,7 +274,6 @@ textarea{font:inherit;color:inherit}
 .quiz{margin:38px 0 0;scroll-margin-top:calc(var(--topbar-h) + 18px)}
 .quiz-head{margin-bottom:14px}
 .quiz-title{font-size:17px;font-weight:600;color:var(--ink)}
-.quiz-sub,.quiz-overview-meta{display:none}
 .quiz-list{display:flex;flex-direction:column;gap:12px}
 .quiz-item{padding:16px;border-radius:var(--radius-card);background:var(--surface);border:1px solid var(--hair);box-shadow:var(--shadow-card)}
 .quiz-stem{margin:0 0 12px;font-family:var(--font-reading);font-size:16px;line-height:1.65;color:var(--ink)}
@@ -322,7 +318,6 @@ textarea{font:inherit;color:inherit}
 .show-wrong-only .quiz-item:not(.is-wrong-item){display:none}
 
 /* ---------- 8. 长难句 ---------- */
-.r-side-summary{display:none}
 .r-empty{padding:40px 16px;text-align:center;font-size:13px;color:var(--ink-3)}
 .r-group{display:flex;flex-direction:column}
 .r-group-head{display:flex;align-items:center}
@@ -330,11 +325,9 @@ textarea{font:inherit;color:inherit}
 .r-group-toggle:hover{background:var(--hover)}
 .r-gnum{flex:none;width:22px;font-family:var(--font-mono);font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .r-gtitle{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--ink)}
-.r-gsub{display:none}
 .r-gprog{flex:none;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .r-gcaret{flex:none;font-size:11px;color:var(--ink-3);transition:transform 240ms var(--ease-out-expo)}
 .r-group.is-collapsed .r-gcaret{transform:rotate(-90deg)}
-.r-group-go{display:none}
 .r-sub-wrap{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows 240ms var(--ease-out-expo),opacity 240ms var(--ease-standard)}
 .r-sub-wrap.is-collapsed{grid-template-rows:0fr;opacity:0}
 .r-sublist{display:flex;flex-direction:column;gap:2px;overflow:hidden;min-height:0;padding:0 0 6px}
@@ -350,9 +343,7 @@ textarea{font:inherit;color:inherit}
 .r-item-top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
 .r-no-tag{font-family:var(--font-mono);font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .r-item-prev{font-family:var(--font-body);font-size:13.5px;line-height:1.55;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.r-item-state{flex:none;font-size:11px;color:var(--ink-3)}
 
-.recite-home,.r-sec-head,.r-sec-title,.r-sec-meta,.r-groups-grid,.r-group-card,.r-gc-head,.r-gc-no,.r-gc-title,.r-gc-desc,.r-gc-items,.r-gc-item,.r-gc-src{display:none}
 
 .r-study{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - var(--topbar-h) - 168px);min-height:calc(100dvh - var(--topbar-h) - 168px);padding:8px 0 24px}
 #reciteStage{display:flex;flex-direction:column;align-items:center;outline:none}
@@ -363,7 +354,6 @@ textarea{font:inherit;color:inherit}
 .r-note-btn[aria-expanded="true"]{background:var(--groove);color:var(--ink)}
 .r-note-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity 200ms var(--ease-standard)}
 .r-note-btn.has-note .r-note-dot{opacity:1}
-.r-card-tools,.r-grade-card,.r-card-nav{display:none}
 .r-en-box{position:relative;display:flex;align-items:center;justify-content:center;min-height:132px;padding:6px 2px;cursor:pointer;text-align:left}
 .r-en-text{margin:0;width:100%;font-family:var(--font-body);font-size:21px;line-height:1.8;color:var(--ink);transition:filter 260ms var(--ease-out-expo),transform 260ms var(--ease-out-expo);transform:scale(1)}
 .r-en-text.is-blur{filter:blur(9px);transform:scale(.99);user-select:none}
