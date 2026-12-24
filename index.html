@@ -1290,18 +1290,22 @@ textarea{font:inherit;color:inherit}
       Object.keys(obj).forEach(function (k) {
         const id = Number(k), e = byId.get(id), src = obj[k];
         if (!e || !e.quiz || !src || !Array.isArray(src.picks)) return;
-        const picks = [];
-        let valid = true;
-        for (let i = 0; i < e.quiz.length; i++) {
-          const p = src.picks[i];
-          if (p == null) picks.push(null);
-          else if (typeof p === 'number' && p >= 0 && p < e.quiz[i].opts.length && Math.floor(p) === p) picks.push(p);
-          else { picks.push(null); valid = false; }
-        }
-        const submitted = !!src.submitted && valid && picks.every(function (x) { return x != null; });
-        quizStore[id] = { picks: picks, submitted: submitted };
+        const norm = normalizeQuizPicks(e, src.picks);
+        const submitted = !!src.submitted && norm.valid && norm.picks.every(function (x) { return x != null; });
+        quizStore[id] = { picks: norm.picks, submitted: submitted };
       });
     } catch (e) {}
+  }
+  function normalizeQuizPicks(e, srcPicks) {
+    const picks = [];
+    let valid = true;
+    for (let i = 0; i < e.quiz.length; i++) {
+      const p = srcPicks[i];
+      if (p == null) { picks.push(null); continue; }
+      if (Number.isInteger(p) && p >= 0 && p < e.quiz[i].opts.length) { picks.push(p); continue; }
+      picks.push(null); valid = false;
+    }
+    return { picks: picks, valid: valid };
   }
   function loadQuizMeta() {
     quizMeta = {};
@@ -2908,15 +2912,8 @@ textarea{font:inherit;color:inherit}
       Object.keys(qRaw || {}).forEach(function (k) {
         const id = Number(k), e = byId.get(id), src = qRaw[k];
         if (!e || !e.quiz || !src || !Array.isArray(src.picks)) return;
-        const picks = [];
-        let valid = true;
-        for (let i = 0; i < e.quiz.length; i++) {
-          const p = src.picks[i];
-          if (p == null) picks.push(null);
-          else if (Number.isInteger(p) && p >= 0 && p < e.quiz[i].opts.length) picks.push(p);
-          else { valid = false; picks.push(null); }
-        }
-        qClean[id] = { picks: picks, submitted: !!src.submitted && valid && picks.every(function (x) { return x != null; }) };
+        const norm = normalizeQuizPicks(e, src.picks);
+        qClean[id] = { picks: norm.picks, submitted: !!src.submitted && norm.valid && norm.picks.every(function (x) { return x != null; }) };
       });
       out[KEY_QUIZ] = JSON.stringify(qClean);
       const qmRaw = parseObjMaybe(raw[KEY_QUIZ_META] == null ? {} : raw[KEY_QUIZ_META], true);
