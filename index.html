@@ -2793,6 +2793,80 @@ button{ font-family:var(--font-ui) }
 .filter-chip, .r-chip{ min-height:32px; padding:0 10px }
 
 
+/* —— 减法：背诵学习页只留句子、笔记、自评、导航 —— */
+.r-study-card{ padding:28px 24px 20px; margin-top:0 }
+.r-en-box{ margin-top:0; min-height:132px }
+.r-card-tools{ margin-top:20px; padding-top:0; border-top:0; justify-content:flex-start }
+.r-grade-card{ margin-top:12px }
+.r-card-nav{ margin-top:20px }
+.r-study{ padding-top:8px }
+
+
+/* —— 减法：目录页只留列表 —— */
+.toc-tools{ display:none }
+.home-panel{ padding:0 0 32px }
+.home-title{ margin:0 0 4px; font-size:26px }
+html[data-view="toc"] .main-inner > nav[aria-label="文章目录"] > .toc-count{ display:none }
+html[data-view="toc"] .main-inner > nav[aria-label="文章目录"]{ margin-top:16px }
+.toc-item{ min-height:52px }
+
+/* —— 减法：背诵首页只留分组列表 —— */
+.r-sec-head{ margin:0 0 8px }
+.r-h1{ margin:0 0 20px }
+.r-gc-head{ align-items:baseline }
+.r-gc-desc{ margin:4px 0 0 }
+.r-gc-items{ margin-top:10px }
+.r-group-card{ padding:18px 0 }
+
+
+/* —— 减法：设置抽屉与更多菜单已删除 —— */
+.drawer-root, .more-menu, .btn-aa, .btn-side-aa, .tool-btn-aa, .tool-btn-more, .toc-tools{ display:none !important }
+.toolbar-right:empty{ display:none }
+
+
+/* —— 减法：背诵侧栏导航与主区列表重复，隐藏侧栏导航 —— */
+.recite-nav{ display:none }
+html[data-view="toc"][data-section="recite"] .sidebar{ padding-bottom:0 }
+/* 背诵页顶栏「分组」返回按钮保留；主区列表是唯一入口 */
+
+/* —— 减法：句子卡高度自适应 —— */
+.r-en-box{ min-height:0 }
+
+/* —— 减法：背诵首页主区列表间距 —— */
+.r-sec-head{ margin:0 0 4px }
+.r-groups-grid{ margin-top:8px }
+
+
+/* —— 减法：组序号与标题同行，删除顶栏与主区重复标题 —— */
+.r-gc-head{ display:flex; align-items:baseline; gap:8px }
+.r-gc-no{ font-family:var(--font-num); font-size:12px; color:var(--text-3); flex:none }
+.r-gc-title{ margin:0 }
+.r-h1{ display:none }
+.r-sec-head{ margin:4px 0 0 }
+.r-sec-title{ font-family:var(--font-ui); font-size:15px; font-weight:500; color:var(--text-3) }
+.r-sec-meta{ font-size:12px; color:var(--text-3) }
+.r-group-card{ padding:16px 0 }
+.r-gc-desc{ margin:4px 0 0; font-size:15px; color:var(--text-3) }
+.r-gc-items{ margin-top:8px }
+.r-gc-item{ min-height:40px; padding:6px 4px }
+
+
+/* —— 减法：组序号与标题同行 —— */
+.r-gc-head > div{ display:flex; align-items:baseline; gap:8px; min-width:0 }
+.r-gc-no{ font-family:var(--font-num); font-size:12px; color:var(--text-3); flex:none; padding-top:0 }
+.r-gc-title{ margin:0; font-family:var(--font-ui); font-size:15px; font-weight:500 }
+
+
+/* —— 减法：dock 精简为 3 项，不再遮挡正文 —— */
+:root{ --dock-clearance:72px }
+.reading-dock{ height:52px; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)) }
+.dock-btn{ height:42px; font-size:12px }
+.article{ padding-bottom:calc(72px + var(--dock-clearance) + env(safe-area-inset-bottom)) }
+/* 顶栏「练习」不用主色（主色只给主 CTA） */
+.btn-quiz-jump{ color:var(--text-2); font-weight:400 }
+.btn-quiz-jump:hover{ color:var(--text) }
+
+
 </style>
 </head>
 
@@ -2811,19 +2885,8 @@ button{ font-family:var(--font-ui) }
       <div class="sidebar-head">
         <p class="sidebar-title">刘晓燕58篇基础阅读</p>
         <div class="sidebar-head-actions">
-          <button aria-label="阅读设置" class="btn-side-aa" data-act="openDrawer" type="button">Aa</button>
           <button aria-label="收起目录" class="btn-collapse" data-act="togglePanel" type="button">收起</button>
           <button aria-label="关闭目录" class="btn-overlay-close" data-act="closePanel" type="button">关闭</button>
-        </div>
-      </div>
-      <div aria-label="筛选文章" class="toc-tools">
-        <div aria-label="文章筛选" class="toc-filter-row">
-          <button aria-pressed="true" class="filter-chip" data-filter="all" type="button">全部</button>
-          <button aria-pressed="false" class="filter-chip" data-filter="unreviewed" type="button">未复习</button>
-          <button aria-pressed="false" class="filter-chip" data-filter="marked" type="button">重点</button>
-          <button aria-pressed="false" class="filter-chip" data-filter="wrong" type="button">有错题</button>
-          <span aria-hidden="true" class="filter-spacer"></span>
-          <button aria-pressed="false" class="filter-chip compact-btn" data-act="toggleCompact" type="button">紧凑</button>
         </div>
       </div>
     </div>
@@ -2840,17 +2903,6 @@ button{ font-family:var(--font-ui) }
 
 <nav aria-label="阅读快捷操作" class="reading-dock" hidden id="readingDock"></nav>
 
-<!-- 手机端「Aa」底部抽屉 -->
-<div class="drawer-root" hidden id="drawerRoot">
-  <div class="scrim" data-act="closeDrawer"></div>
-  <div aria-labelledby="drawerTitle" aria-modal="true" class="drawer" id="drawer" role="dialog" tabindex="-1">
-    <div class="drawer-head">
-      <h2 class="drawer-title" id="drawerTitle">阅读设置</h2>
-      <button class="btn" data-act="closeDrawer" type="button">关闭</button>
-    </div>
-    <div id="drawerBody"></div>
-  </div>
-</div>
 
 <!-- 已复习：确认弹窗 -->
 <div class="modal-root" hidden id="confirmRoot">
@@ -3780,7 +3832,7 @@ button{ font-family:var(--font-ui) }
     topbarEl.inert = modalLayer || ov;
     readingDockEl.inert = modalLayer || ov;
     toTopEl.inert = modalLayer || ov;
-    drawerRoot.inert = confirmOpen;
+    if (drawerRoot) drawerRoot.inert = confirmOpen; /* 抽屉已删除，元素可能不存在 */
   }
   function syncBodyLock() {
     const lock = drawerOpen || confirmOpen || isOverlayActive();
@@ -4337,16 +4389,8 @@ button{ font-family:var(--font-ui) }
       if (isMarked(e.id)) markedCount++;
       if (quizStore[e.id] && quizStore[e.id].submitted) doneQuiz++;
     });
-    return '<section class="home-panel" aria-label="阅读概览">' +
-      '<h2 class="home-title">继续阅读</h2>' +
-      (target ?
-        '<div class="continue-card">' +
-          '<p class="continue-label">' + (pos ? '上次读到' : '从第一篇开始') + '</p>' +
-          '<h3 class="continue-title">' + esc(target.title) + '</h3>' +
-          '<p class="continue-meta">' + (pos && pos.p > 0.01 ? '正文已读约 ' + Math.round(pos.p * 100) + '%' : '尚未开始') + '</p>' +
-          '<div class="continue-actions"><button type="button" class="primary-pill" data-act="continueRead" data-id="' + target.id + '">' + (pos ? '继续阅读' : '开始阅读') + '</button>' +
-          (pos ? '<button type="button" class="ghost-pill" data-act="openFromTop" data-id="' + target.id + '">从头读这篇</button>' : '') + '</div>' +
-        '</div>' : '') +
+    return '<section class="home-panel" aria-label="文章列表">' +
+      '<h2 class="home-title">全部文章</h2>' +
     '</section>';
   }
 
@@ -4363,8 +4407,6 @@ button{ font-family:var(--font-ui) }
         '<button type="button" class="tool-btn nav-step" data-act="stepNext" title="下一篇" aria-label="下一篇"><span class="nav-word">下一篇</span><span class="nav-icon" aria-hidden="true">›</span></button>' +
       '</div>' +
       '<div class="toolbar-right" aria-label="阅读设置">' +
-        '<button type="button" class="tool-btn tool-btn-aa" data-act="openDrawer" aria-label="阅读设置" title="阅读设置（字号、行距、版宽、主题）">Aa</button>' +
-        '<button type="button" class="tool-btn tool-btn-more" data-act="toggleMoreMenu" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false" title="更多操作">' + icon('more') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -4372,41 +4414,9 @@ button{ font-family:var(--font-ui) }
   /* —— 更多菜单：Portal 挂 body，支持 ↑↓ / Enter / Esc，关闭后焦点回到触发钮 —— */
   let moreMenuEl = null;
   let moreMenuTrigger = null;
-  function ensureMoreMenu() {
-    if (moreMenuEl) return moreMenuEl;
-    const el = document.createElement('div');
-    el.className = 'more-menu';
-    el.setAttribute('role', 'menu');
-    el.setAttribute('aria-label', '更多操作');
-    el.hidden = true;
-    el.innerHTML =
-      '<button type="button" role="menuitem" class="more-item" data-act="toggleFullscreen" data-fullscreen-label>全屏阅读</button>' +
-      '<button type="button" role="menuitem" class="more-item" data-act="toggleThemeQuick">切换深浅色</button>';
-    document.body.appendChild(el);
-    moreMenuEl = el;
-    return el;
-  }
-  function openMoreMenu(trigger) {
-    const el = ensureMoreMenu();
-    moreMenuTrigger = trigger;
-    el.hidden = false;
-    const r = trigger.getBoundingClientRect();
-    el.style.top = Math.round(r.bottom + 6) + 'px';
-    el.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
-    el.style.left = 'auto';
-    trigger.setAttribute('aria-expanded', 'true');
-    const first = el.querySelector('.more-item');
-    if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
-  }
-  function closeMoreMenu(restoreFocus) {
-    if (!moreMenuEl || moreMenuEl.hidden) return;
-    moreMenuEl.hidden = true;
-    if (moreMenuTrigger) {
-      moreMenuTrigger.setAttribute('aria-expanded', 'false');
-      if (restoreFocus) { try { moreMenuTrigger.focus({ preventScroll: true }); } catch (e) {} }
-    }
-    moreMenuTrigger = null;
-  }
+  function ensureMoreMenu() { return null; }
+  function openMoreMenu() { /* 更多菜单已删除 */ }
+  function closeMoreMenu() { /* 更多菜单已删除 */ }
   function moreMenuOpen() { return !!(moreMenuEl && !moreMenuEl.hidden); }
 
   function paint() {
@@ -4417,7 +4427,7 @@ button{ font-family:var(--font-ui) }
     const idx = e ? ESSAYS.indexOf(e) : -1;
     root.setAttribute('data-view', S.view);
 
-    const aaBtn = '<button type="button" class="btn btn-aa" data-act="openDrawer" aria-haspopup="dialog" aria-expanded="false" aria-label="阅读设置">Aa</button>';
+    const aaBtn = ''; /* 设置抽屉已删除 */
     if (reading) {
       topbarEl.innerHTML =
         '<button type="button" class="btn btn-back" data-act="back" aria-label="返回目录">' + icon('left') + '<span>目录</span></button>' +
@@ -4469,38 +4479,7 @@ button{ font-family:var(--font-ui) }
         return '<button type="button" class="opt-btn" ' + attr + ' aria-pressed="' + (String(it[0]) === String(current)) + '">' + it[1] + '</button>';
       }).join('') + '</div>';
   }
-  function buildDrawerHTML() {
-    return '<div class="set-section">' +
-        '<div class="set-head"><span class="set-title">字号（正文、题目与解析同步放大）</span><span class="set-value" id="fontSizeValue">' + fontSize + ' px</span></div>' +
-        '<div class="font-stepper">' +
-          '<button type="button" class="font-step-btn" data-act="fontMinus" aria-label="缩小字号">A−</button>' +
-          '<input class="font-range" id="fontSizeRange" type="range" min="15" max="28" step="1" value="' + fontSize + '" aria-label="字号大小">' +
-          '<button type="button" class="font-step-btn" data-act="fontPlus" aria-label="放大字号">A+</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="set-section"><div class="set-head"><span class="set-title">行距</span></div>' +
-        segButtons('lineHeight', [['1.62', '紧凑'], ['1.76', '舒适'], ['1.94', '宽松']], lineHeight, '行距') + '</div>' +
-      '<div class="set-section"><div class="set-head"><span class="set-title">正文宽度</span></div>' +
-        segButtons('measure', [['narrow', '窄栏'], ['standard', '标准'], ['wide', '宽栏']], measurePref, '正文宽度') +
-        '<p class="set-hint">宽栏能放大有效阅读区、减少换行；窄栏更适合逐句精读。</p></div>' +
-      '<div class="set-section"><div class="set-head"><span class="set-title">正文字体</span></div>' +
-        segButtons('fontFamily', [['serif', '衬线（书感）'], ['sans', '无衬线（清爽）']], fontFamilyPref, '正文字体') + '</div>' +
-      '<div class="set-section"><div class="set-row-line"><span class="set-title" id="paraNumLabel">显示段落编号</span>' +
-        '<button type="button" role="switch" class="switch" data-act="toggleParaNum" aria-checked="' + paraNumbers + '" aria-labelledby="paraNumLabel"></button></div></div>' +
-      '<div class="set-section"><div class="set-head"><span class="set-title">主题</span></div>' +
-        segButtons('theme', [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']], themePref, '主题') + '</div>' +
-      '<div class="set-section"><div class="set-head"><span class="set-title">显示与快捷键</span></div>' +
-        '<div class="set-util-row"><button type="button" class="backup-btn" data-act="toggleFullscreen" data-fullscreen-label>全屏阅读</button>' +
-        '<button type="button" class="backup-btn" data-act="resetTypography">重置字号版式</button></div></div>' +
-      '<div class="set-section"><div class="set-head"><span class="set-title">学习记录备份</span></div>' +
-        '<p class="set-hint set-hint-tight">包含阅读位置、复习次数、重点、做题与背诵记录和版式设置；不含文章与句子内容。</p>' +
-        '<div class="backup-grid">' +
-          '<button type="button" class="backup-btn" data-act="exportBackup">导出备份文件</button>' +
-          '<button type="button" class="backup-btn" data-act="importBackup">从文件导入</button>' +
-          '<button type="button" class="backup-btn" data-act="copyBackup">复制备份文本</button>' +
-          '<button type="button" class="backup-btn" data-act="pasteBackup">粘贴备份恢复</button>' +
-        '</div></div>';
-  }
+  function buildDrawerHTML() { return ''; } /* 设置抽屉已删除 */
 
   function syncControls() {
     document.querySelectorAll('.seg[data-act="font"], .opt-btn[data-act="font"]').forEach(function (b) {
@@ -4543,36 +4522,8 @@ button{ font-family:var(--font-ui) }
   function drawerFocusable() {
     return drawerEl.querySelectorAll('button:not([disabled]),[href],input:not([type="hidden"]),select,textarea,[tabindex]:not([tabindex="-1"])');
   }
-  function openDrawer(trigger) {
-    closeOverlayPanel(false);
-    lastTrigger = trigger || document.activeElement;
-    clearTimeout(drawerTimer);
-    syncControls();
-    drawerRoot.hidden = false;
-    void drawerRoot.offsetHeight;
-    drawerRoot.classList.add('open');
-    drawerOpen = true;
-    syncBodyLock();
-    document.querySelectorAll('[data-act="openDrawer"]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
-    try { drawerEl.focus({ preventScroll: true }); } catch (e) { drawerEl.focus(); }
-  }
-  function closeDrawer(restoreFocus) {
-    if (!drawerOpen) return;
-    drawerOpen = false;
-    drawerRoot.classList.remove('open');
-    drawerTimer = setTimeout(function () { if (!drawerOpen) drawerRoot.hidden = true; }, 240);
-    document.querySelectorAll('[data-act="openDrawer"]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
-    syncBodyLock();
-    if (restoreFocus !== false) {
-      const back = lastTrigger;
-      if (back && document.contains(back) && back.getClientRects().length) {
-        try { back.focus({ preventScroll: true }); } catch (e) {}
-      } else {
-        const aa = topbarEl.querySelector('[data-act="openDrawer"]') || mainInner.querySelector('[data-act="openDrawer"]');
-        if (aa) { try { aa.focus({ preventScroll: true }); } catch (e) {} }
-      }
-    }
-  }
+  function openDrawer() { /* 设置抽屉已删除 */ }
+  function closeDrawer() { /* 设置抽屉已删除 */ }
   function trapFocus(ev) {
     const items = drawerFocusable();
     if (!items.length) return;
@@ -5688,43 +5639,17 @@ button{ font-family:var(--font-ui) }
       return;
     }
 
-    const filterBtn = ev.target.closest('[data-filter]');
-    if (filterBtn) {
-      activeFilter = filterBtn.dataset.filter || 'all';
-      applyTocFilter();
-      return;
-    }
-
-    const settingBtn = ev.target.closest('[data-setting]');
-    if (settingBtn) {
-      const k = settingBtn.dataset.setting, val = settingBtn.dataset.val;
-      if (k === 'lineHeight' && LINE_HEIGHTS.indexOf(val) > -1) changeTypography(function () { lineHeight = val; });
-      else if (k === 'measure' && MEASURES[val]) changeTypography(function () { measurePref = val; });
-      else if (k === 'fontFamily' && (val === 'serif' || val === 'sans')) changeTypography(function () { fontFamilyPref = val; });
-      return;
-    }
-
     const actEl = ev.target.closest('[data-act]');
     if (!actEl) return;
     const act = actEl.dataset.act;
 
-    if (act === 'toggleMoreMenu') {
-      ev.preventDefault();
-      if (moreMenuOpen()) closeMoreMenu(true); else openMoreMenu(actEl);
-      return;
-    }
-    if (moreMenuOpen() && actEl.closest('.more-menu')) { closeMoreMenu(false); }
     if (act === 'back') { ev.preventDefault(); goToc(); }
     else if (act === 'openDrawer') { ev.preventDefault(); openDrawer(actEl); }
     else if (act === 'closeDrawer') { closeDrawer(true); }
     else if (act === 'togglePanel') { ev.preventDefault(); togglePanel(actEl); }
     else if (act === 'closePanel') { closeOverlayPanel(true); }
-    else if (act === 'font') { changeTypography(function () { fontSize = Number(actEl.dataset.val) === 0 ? 16 : (Number(actEl.dataset.val) === 2 ? 21 : 18); }); }
-    else if (act === 'fontMinus') { setFontSize(fontSize - 1); }
-    else if (act === 'fontPlus') { setFontSize(fontSize + 1); }
-    else if (act === 'theme') { setTheme(actEl.dataset.val); }
-    else if (act === 'toggleThemeQuick') { toggleResolvedTheme(); }
-    else if (act === 'toggleParaNum') { paraNumbers = !paraNumbers; prefsDirty = true; applyTypographyVars(); syncControls(); persistPrefsNow(); }
+
+
     else if (act === 'toggleCompact') {
       tocCompact = !tocCompact;
       root.setAttribute('data-toc-compact', tocCompact ? '1' : '0');
@@ -5734,8 +5659,7 @@ button{ font-family:var(--font-ui) }
       measureChrome();
       saveTocPositionNow();
     }
-    else if (act === 'continueRead') { openEssay(Number(actEl.dataset.id)); }
-    else if (act === 'openFromTop') { openEssay(Number(actEl.dataset.id), { top: true }); }
+
     else if (act === 'stepPrev') { step(-1); }
     else if (act === 'stepNext') { step(1); }
     else if (act === 'jumpPassage') { jumpToPassage(); }
@@ -5759,22 +5683,6 @@ button{ font-family:var(--font-ui) }
     else if (act === 'jumpPara') { ev.preventDefault(); jumpToPara(Number(actEl.dataset.p)); }
     else if (act === 'cancelReview') { ev.preventDefault(); closeConfirm(true); }
     else if (act === 'confirmReview') { ev.preventDefault(); runConfirmAction(); }
-    else if (act === 'exportBackup') { withPending(actEl, '导出中…', function () { exportBackup(); }); }
-    else if (act === 'copyBackup') { withPending(actEl, '复制中…', function () { copyBackup(); }); }
-    else if (act === 'importBackup') { importFileEl.value = ''; importFileEl.click(); }
-    else if (act === 'pasteBackup') {
-      closeDrawer(false);
-      openConfirmDialog({
-        kicker: 'PASTE BACKUP', title: '粘贴备份文本恢复',
-        desc: '把另一台设备上复制好的备份文本完整粘贴到下面。确认后会替换本机记录，可在导入后撤销。',
-        confirmLabel: '恢复备份', paste: true
-      });
-    }
-    else if (act === 'toggleFullscreen') { toggleFullscreen(); }
-    else if (act === 'resetTypography') {
-      changeTypography(function () { fontSize = 18; lineHeight = '1.76'; measurePref = 'standard'; fontFamilyPref = 'serif'; });
-      showToast('已恢复默认字号与版式（不影响学习记录）。', { duration: 3000 });
-    }
   });
 
   document.addEventListener('input', function (ev) {
@@ -6351,10 +6259,7 @@ button{ font-family:var(--font-ui) }
       '<div class="toolbar-center">' +
         (S.view === 'reciteStudy' ? '' : '<span class="pct" style="display:inline">长难句背诵</span>') +
       '</div>' +
-      '<div class="toolbar-right" aria-label="阅读设置">' +
-        '<button type="button" class="tool-btn tool-btn-aa" data-act="openDrawer" aria-label="阅读设置" title="阅读设置（字号、行距、版宽、主题）">Aa</button>' +
-        '<button type="button" class="tool-btn tool-btn-more" data-act="toggleMoreMenu" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false" title="更多操作">' + icon('more') + '</button>' +
-      '</div>' +
+      '<div class="toolbar-right"></div>' +
     '</div>';
   }
 
@@ -6373,7 +6278,6 @@ button{ font-family:var(--font-ui) }
       readingDockEl.innerHTML =
         '<button type="button" class="dock-btn" data-ract="rPrev" aria-label="上一句">' + icon('left') + '<span>上一句</span></button>' +
         '<button type="button" class="dock-btn is-active" data-ract="rDockFlip">' + iconEye() + '<span class="r-dock-flip-label">看原句</span></button>' +
-        '<button type="button" class="dock-btn" data-ract="rSpeak">' + iconVolume() + '<span class="r-dock-speak-label">朗读</span></button>' +
         '<button type="button" class="dock-btn" data-ract="rNext" aria-label="下一句">' + icon('right') + '<span>下一句</span></button>';
     }
     readingDockEl.hidden = false;
@@ -6388,34 +6292,7 @@ button{ font-family:var(--font-ui) }
     const p = rData.prefs;
 
     let html = '<section class="recite-home" aria-labelledby="reciteHomeTitle">' +
-      '<h1 class="r-h1" id="reciteHomeTitle" tabindex="-1">长难句背诵</h1>' +
-      '<div class="r-overview-card">' +
-        '<div class="r-ov-top"><span class="r-ov-title">背诵总进度</span><span class="r-ov-sub">背熟率 ' + Math.round(st[3] / total * 100) + '% · 已练过 ' + (total - st[0]) + ' 句</span></div>' +
-        '<div class="r-stack-bar" aria-hidden="true">' +
-          (st[3] ? '<span class="r-stack-3" style="width:' + (st[3] / total * 100) + '%"></span>' : '') +
-          (st[2] ? '<span class="r-stack-2" style="width:' + (st[2] / total * 100) + '%"></span>' : '') +
-          (st[1] ? '<span class="r-stack-1" style="width:' + (st[1] / total * 100) + '%"></span>' : '') +
-        '</div>' +
-        '<div class="r-legend">' +
-          '<span class="lg-3"><i></i>背熟 ' + st[3] + '</span><span class="lg-2"><i></i>熟练 ' + st[2] + '</span>' +
-          '<span class="lg-1"><i></i>生疏 ' + st[1] + '</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:var(--r-full);background:var(--text-muted);opacity:.35;margin-right:5px;vertical-align:1px"></i>未背 ' + st[0] + '</span>' +
-        '</div>' +
-        '<div class="r-cta-row">' +
-          '<button type="button" class="r-btn r-btn-primary" data-ract="rContinueLast">' + (rData.last || Object.keys(rData.c).length ? '继续背诵 #' + pad(lastNo) : '从第 01 句开始背') + '</button>' +
-          '<button type="button" class="r-btn" data-ract="rShuffleAll">全部乱序抽背</button>' +
-          '<button type="button" class="r-btn" data-ract="rStartUnmastered"' + (unmastered ? '' : ' disabled') + '>' + (unmastered ? '只背未背熟（' + unmastered + '）' : '全部已背熟') + '</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="r-pref-card" aria-label="背诵偏好设置">' +
-        '<div class="r-pref-row"><span class="r-pref-label">评后自动下一句</span><div class="r-seg-inline">' +
-          '<button type="button" class="r-seg-btn" data-ract="rSetAutoNext" data-v="1" aria-pressed="' + p.autoNext + '">自动跳</button>' +
-          '<button type="button" class="r-seg-btn" data-ract="rSetAutoNext" data-v="0" aria-pressed="' + (!p.autoNext) + '">原地停留</button>' +
-        '</div></div>' +
-        '<div class="r-pref-row"><span class="r-pref-label">朗读语速 / 翻面自动朗读</span><div class="r-seg-inline">' +
-          '<button type="button" class="r-seg-btn" data-ract="rCycleRate">语速 ' + formatRate(p.rate) + '×</button>' +
-          '<button type="button" class="r-seg-btn" data-ract="rToggleAutoSpeak" aria-pressed="' + p.autoSpeak + '">' + (p.autoSpeak ? '翻面朗读：开' : '翻面朗读：关') + '</button>' +
-        '</div></div>' +
-      '</div>' +
+      '<h1 class="sr-only" id="reciteHomeTitle" tabindex="-1">长难句背诵</h1>' +
       '<div class="r-sec-head"><h2 class="r-sec-title">知识点分组</h2><span class="r-sec-meta">' + RECITE_GROUPS.length + ' 组 · ' + RECITE_ITEMS.length + ' 句</span></div>' +
       '<div class="r-groups-grid">';
 
@@ -6425,13 +6302,8 @@ button{ font-family:var(--font-ui) }
       const focusCls = S.rgid === g.id ? ' is-focus' : '';
       html += '<article class="r-group-card' + focusCls + '" id="rgcard-' + g.id + '">' +
         '<div class="r-gc-head"><div><div class="r-gc-no">' + pad(gi + 1) + '</div><h3 class="r-gc-title">' + esc(g.title) + '</h3></div>' +
-        '<span class="r-gc-pill">背熟 ' + mCount + '/' + gItems.length + '</span></div>' +
-        '<p class="r-gc-desc">' + esc(g.desc) + '</p>' +
-        '<div class="r-gc-bar" aria-hidden="true"><span style="width:' + (gItems.length ? Math.round(mCount / gItems.length * 100) : 0) + '%"></span></div>' +
-        '<div class="r-gc-actions">' +
-          '<button type="button" class="r-gc-start" data-ract="rStartGroup" data-gid="' + g.id + '">顺序背这组</button>' +
-          '<button type="button" data-ract="rShuffleGroup" data-gid="' + g.id + '">乱序抽这组</button>' +
         '</div>' +
+        '<p class="r-gc-desc">' + esc(g.desc) + '</p>' +
         '<ul class="r-gc-items">';
       gItems.forEach(function (it) {
         const lv = rLevel(it.no);
@@ -6443,7 +6315,7 @@ button{ font-family:var(--font-ui) }
       });
       html += '</ul></article>';
     });
-    html += '</div><div class="r-foot-manage"><button type="button" class="r-link-danger" data-ract="rResetAll">清空全部背诵记录…</button></div></section>';
+    html += '</div></section>';
     return html;
   }
 
@@ -6496,50 +6368,19 @@ button{ font-family:var(--font-ui) }
 
     if (rRoundDone) {
       return '<section class="r-study">' +
-        '<div class="r-study-bar">' + scopeChipsHTML() + maskChipsHTML() + '</div>' +
-        '<div class="r-breadcrumb"><button type="button" class="r-crumb-btn" data-ract="rBackGroup" data-gid="' + (g ? g.id : '') + '">← 返回「' + esc(g ? g.title : '') + '」分组</button><span>' + esc(ql.name) + '</span></div>' +
         roundDoneHTML() +
       '</section>';
     }
 
     const note = rData.n[item.no] || '';
-    const scopeChip = function (label, val) {
-      const on = rSession.scope === val;
-      return '<button type="button" class="r-chip" data-ract="rSetScope" data-scope="' + val + '" aria-pressed="' + on + '">' + label + '</button>';
-    };
 
     return '<section class="r-study" aria-labelledby="reciteStageTitle">' +
-      '<div class="r-study-bar">' +
-        '<div class="r-chip-row" aria-label="背诵范围">' +
-          scopeChip('本组', 'group') + scopeChip('全部', 'all') + scopeChip('未背熟', 'unmastered') + scopeChip('重点', 'marked') +
-          '<button type="button" class="r-chip" data-ract="rSetOrder" data-order="seq" aria-pressed="' + (rSession.order === 'seq') + '">顺序</button>' +
-          '<button type="button" class="r-chip" data-ract="rSetOrder" data-order="shuffle" aria-pressed="' + (rSession.order === 'shuffle') + '">乱序</button>' +
-        '</div>' +
-        '<div class="r-chip-row" aria-label="显示方式">' +
-          R_MASKS.map(function (m) {
-            return '<button type="button" class="r-chip" data-ract="rSetMask" data-mask="' + m + '" aria-pressed="' + (p.mask === m) + '">' + maskModeLabel(m) + '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-      '<div class="r-breadcrumb">' +
-        '<button type="button" class="r-crumb-btn" data-ract="rBackGroup" data-gid="' + (g ? g.id : '') + '">← ' + esc(g ? g.title : '知识点') + '</button>' +
-        '<span>' + ql.pos + '</span>' +
-      '</div>' +
       '<div id="reciteStage" tabindex="-1">' +
       '<article class="r-study-card">' +
-        '<div class="r-card-meta">' +
-          '<div class="r-meta-left">#' + pad(item.no) + ' · ' + esc(item.src || '') + '<span class="r-nowrap"> · ' + rWordCount(item.en) + ' 词</span></div>' +
-          '<div class="r-meta-right">' +
-            '<button type="button" class="r-mark-btn" data-ract="rMark" aria-pressed="' + rMarked(item.no) + '" aria-label="' + (rMarked(item.no) ? '取消重点' : '标为重点') + '">' + icon('star') + '</button>' +
-          '</div>' +
-        '</div>' +
-        '<p class="r-kp-text">' + esc(item.kp) + '</p>' +
         '<h1 class="sr-only" id="reciteStageTitle">第 ' + item.no + ' 句 长难句背诵</h1>' +
         '<div class="r-en-box' + (p.mask !== 'full' || rReveal != null ? ' is-clickable' : '') + '" id="reciteEnBox"' + ((p.mask !== 'full' || rReveal != null) ? ' data-ract="rBoxClick"' : '') + '>' + enBoxInnerHTML(item) + '</div>' +
         '<div class="r-card-tools">' +
-          '<button type="button" class="r-tool-btn r-tool-speak" data-ract="rSpeak">' + iconVolume() + '<span class="r-speak-label">' + (rSpeakingNo === item.no ? '停止朗读' : '朗读') + '</span></button>' +
           '<button type="button" class="r-tool-btn" data-ract="rToggleNote" aria-expanded="' + p.noteOpen + '">' + (note ? '笔记（已写）' : '笔记') + '</button>' +
-          '<button type="button" class="r-tool-btn" data-ract="rCopy">复制</button>' +
         '</div>' +
         (p.noteOpen
           ? '<div class="r-note-wrap"><label class="sr-only" for="reciteNoteInput">我的译文或背诵笔记</label>' +
@@ -6563,10 +6404,6 @@ button{ font-family:var(--font-ui) }
     '</section>';
   }
 
-  function scopeChipsHTML() {
-    return '<div class="r-chip-row"><span class="r-chip-label">范围</span><span style="font-size:12px;color:var(--text-muted)">当前队列 ' + rSession.queue.length + ' 句</span></div>';
-  }
-  function maskChipsHTML() { return ''; }
 
   function formatRate(rate) {
     const r = Math.round((Number(rate) || 0.85) * 100) / 100;
@@ -6586,8 +6423,7 @@ button{ font-family:var(--font-ui) }
       const g = it ? reciteGroupByNo.get(it.no) : null;
       topbarEl.innerHTML =
         '<button type="button" class="btn btn-back" data-ract="rBack" aria-label="返回知识点分组列表">' + icon('left') + '<span>分组</span></button>' +
-        '<div class="bar-center"><span class="bar-count">' + pad(S.rid || 0) + ' / ' + RECITE_ITEMS.length + '</span></div>' +
-        aaBtn;
+        '<div class="bar-center"></div>';
     } else {
       topbarEl.innerHTML = '<span class="bar-title">长难句背诵</span>' + aaBtn;
     }
@@ -7545,12 +7381,10 @@ button{ font-family:var(--font-ui) }
     applyPanel();
 
     buildToc();
-    drawerBody.innerHTML = buildDrawerHTML();
+    if (drawerBody) drawerBody.innerHTML = buildDrawerHTML(); /* 抽屉已删除 */
     readingDockEl.innerHTML =
       '<button type="button" class="dock-btn" data-act="stepPrev" aria-label="上一篇">' + icon('left') + '<span>上一篇</span></button>' +
       '<button type="button" class="dock-btn" data-act="jumpPassage">' + icon('book') + '<span>原文</span></button>' +
-      '<button type="button" class="dock-btn" data-act="jumpQuiz">' + icon('quiz') + '<span>练习</span></button>' +
-      '<button type="button" class="dock-btn" data-act="toggleMark" aria-pressed="false">' + icon('star') + '<span class="dock-label">重点</span></button>' +
       '<button type="button" class="dock-btn" data-act="stepNext" aria-label="下一篇">' + icon('right') + '<span>下一篇</span></button>';
     panelScrimEl.addEventListener('click', function () { closeOverlayPanel(true); });
     initReciteDom();
