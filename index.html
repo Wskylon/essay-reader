@@ -1120,7 +1120,6 @@ textarea{font:inherit;color:inherit}
   const skipLink = document.getElementById('skipLink');
   const drawerRoot = document.getElementById('drawerRoot');
   const drawerEl = document.getElementById('drawer');
-  const drawerBody = document.getElementById('drawerBody');
   const themeColorMeta = document.getElementById('themeColorMeta');
   const confirmRoot = document.getElementById('confirmRoot');
   const confirmDialog = document.getElementById('confirmDialog');
@@ -1988,14 +1987,6 @@ textarea{font:inherit;color:inherit}
     return '<section class="home-panel" aria-label="文章列表"><div class="empty-state">' + icon('book') + '</div></section>';
   }
 
-  /* —— 更多菜单：Portal 挂 body，支持 ↑↓ / Enter / Esc，关闭后焦点回到触发钮 —— */
-  let moreMenuEl = null;
-  let moreMenuTrigger = null;
-  function ensureMoreMenu() { return null; }
-  function openMoreMenu() { /* 更多菜单已删除 */ }
-  function closeMoreMenu() { /* 更多菜单已删除 */ }
-  function moreMenuOpen() { return !!(moreMenuEl && !moreMenuEl.hidden); }
-
   function paint() {
     if (S.section === 'recite') { paintRecite(); return; }
     ensureEssayChrome();
@@ -2019,7 +2010,6 @@ textarea{font:inherit;color:inherit}
     const tocNav = tocListEl.parentNode;
     if (tocNav && tocNav.parentNode !== sidebarEl) sidebarEl.appendChild(tocNav);
     mainInner.innerHTML = reading ? articleHTML(e) : homeHTML();
-    closeMoreMenu(false);
     applyPanel();
     markCurrentToc();
     applyTocFilter();
@@ -2045,9 +2035,6 @@ textarea{font:inherit;color:inherit}
       b.disabled = !(e && e.quiz && e.quiz.length);
     });
   }
-
-  /* ---------- 阅读设置抽屉 ---------- */
-  function buildDrawerHTML() { return ''; } /* 设置抽屉已删除 */
 
   function syncControls() {
     document.querySelectorAll('.seg[data-act="font"], .opt-btn[data-act="font"]').forEach(function (b) {
@@ -3169,22 +3156,8 @@ textarea{font:inherit;color:inherit}
     } else if (active === last || !sidebarEl.contains(active)) { ev.preventDefault(); first.focus(); }
   }
 
-  document.addEventListener('keydown', function (ev) {
-    if (!moreMenuOpen()) return;
-    const items = Array.prototype.slice.call(moreMenuEl.querySelectorAll('.more-item'));
-    const i = items.indexOf(document.activeElement);
-    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeMoreMenu(true); }
-    else if (ev.key === 'ArrowDown') { ev.preventDefault(); items[(i + 1 + items.length) % items.length].focus(); }
-    else if (ev.key === 'ArrowUp') { ev.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
-    else if (ev.key === 'Tab') { ev.preventDefault(); closeMoreMenu(true); }
-  }, true);
-
   document.addEventListener('click', function (ev) {
     if (handleReciteClick(ev)) return;
-    /* 更多菜单：点击外部关闭 */
-    if (moreMenuOpen() && !ev.target.closest('.more-menu') && !ev.target.closest('[data-act="toggleMoreMenu"]')) {
-      closeMoreMenu(false);
-    }
     const item = ev.target.closest('.toc-item');
     if (item) {
       ev.preventDefault();
@@ -3555,11 +3528,6 @@ textarea{font:inherit;color:inherit}
   function rCount(no) { return rData.c[no] || 0; }
   function rMarked(no) { return !!rData.mk[no]; }
   function rStatusText(lv) { return lv === 3 ? '背熟' : (lv === 2 ? '熟练' : (lv === 1 ? '生疏' : '未背')); }
-  function rStats() {
-    const st = { 0: 0, 1: 0, 2: 0, 3: 0 };
-    RECITE_ITEMS.forEach(function (it) { st[rLevel(it.no)]++; });
-    return st;
-  }
   function iconEye() {
     return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
   }
@@ -4886,7 +4854,6 @@ textarea{font:inherit;color:inherit}
     applyPanel();
 
     buildToc();
-    if (drawerBody) drawerBody.innerHTML = buildDrawerHTML(); /* 抽屉已删除 */
     readingDockEl.innerHTML =
       '<button type="button" class="dock-btn" data-act="stepPrev" aria-label="上一篇">' + icon('left') + '<span>上一篇</span></button>' +
       '<button type="button" class="dock-btn" data-act="jumpPassage">' + icon('book') + '<span>原文</span></button>' +
