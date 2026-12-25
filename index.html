@@ -14,7 +14,7 @@
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   var d = document.documentElement;
   var theme = 'auto', step = 1, fs = 18, line = '1.76', measure = 'standard', family = 'serif';
-  var paraNum = true, compact = true, panelOpen = false;
+  var compact = true, panelOpen = false;
   try {
     var t = localStorage.getItem('reader.theme');
     if (t === 'light' || t === 'dark' || t === 'auto') theme = t;
@@ -28,7 +28,6 @@
     if (ms === 'narrow' || ms === 'standard' || ms === 'wide') measure = ms;
     var ff = localStorage.getItem('reader.fontFamily');
     if (ff === 'serif' || ff === 'sans') family = ff;
-    paraNum = localStorage.getItem('reader.paraNum') !== '0';
     compact = localStorage.getItem('reader.tocCompact') !== '0';
     var p = localStorage.getItem('reader.panel');
     var wide = window.matchMedia && window.matchMedia('(min-width:820px)').matches;
@@ -40,7 +39,6 @@
   d.setAttribute('data-font', fs <= 16 ? 's' : (fs >= 20 ? 'l' : 'm'));
   d.setAttribute('data-view', (/^#\/essay\/\d+$/).test(location.hash || '') || /^#\/recite\/s\/\d+$/.test(location.hash || '') ? 'read' : 'toc');
   d.setAttribute('data-panel', panelOpen ? 'open' : 'closed');
-  d.setAttribute('data-paranum', paraNum ? 'on' : 'off');
   d.setAttribute('data-toc-compact', compact ? '1' : '0');
   d.style.setProperty('--fs-body', fs + 'px');
   d.style.setProperty('--lh-body', line);
@@ -160,7 +158,11 @@ textarea{font:inherit;color:inherit}
 .main-inner{max-width:var(--content-max);margin:0 auto;padding-top:calc(var(--topbar-h) + 18px)}
 [data-view="toc"] .main{display:none}
 [data-view="read"] .sidebar{display:none}
-.sidebar-head-actions,.btn-collapse,.btn-overlay-close,.panel-scrim{display:none!important}
+.btn-overlay-close,.panel-scrim{display:none!important}
+.sidebar-head-actions{display:flex;align-items:center;gap:6px}
+.btn-collapse{height:26px;padding:0 10px;border-radius:var(--radius-pill);background:var(--groove);font-size:12px;color:var(--ink-2);white-space:nowrap;transition:background 180ms var(--ease-standard),color 180ms var(--ease-standard)}
+.btn-collapse:hover{background:var(--hover);color:var(--ink)}
+[data-view="toc"] .btn-collapse{display:none}
 .toc-count{display:none}
 
 /* ---------- 4. 顶栏与进度 ---------- */
@@ -187,6 +189,7 @@ textarea{font:inherit;color:inherit}
 .btn-mark{width:34px;padding:0}
 .btn-mark.is-on,.btn-mark.is-marked{color:var(--accent)}
 .btn-mark.is-on .icon,.btn-mark.is-marked .icon{fill:currentColor}
+.btn-panel{display:none}
 
 /* ---------- 5. 侧栏：模式切换 / 筛选 / 目录 ---------- */
 .sidebar-chrome{display:flex;flex-direction:column;gap:10px;padding:18px 16px 8px}
@@ -229,14 +232,8 @@ textarea{font:inherit;color:inherit}
 /* ---------- 6. 文章 ---------- */
 .article{padding-bottom:8px}
 .article h1{margin:0 0 22px;font-family:var(--font-reading);font-size:26px;line-height:1.35;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.prose{font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);counter-reset:para}
+.prose{font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink)}
 .prose p{margin:0 0 1.05em;position:relative;scroll-margin-top:calc(var(--topbar-h) + 18px)}
-[data-paranum="on"] .prose > p{counter-increment:para;padding-left:34px}
-[data-paranum="on"] .prose > p::before{
-  content:counter(para,decimal-leading-zero);position:absolute;left:0;top:.5em;
-  font-family:var(--font-mono);font-size:11px;line-height:1;color:var(--ink-3);
-  font-variant-numeric:tabular-nums;letter-spacing:.04em;
-}
 .prose p.is-flash{animation:paraFlash 1.4s var(--ease-standard)}
 .meta,.rule,.pn,.toolbar{display:none}
 
@@ -438,16 +435,22 @@ textarea{font:inherit;color:inherit}
 @media (min-width:820px){
   :root{ --topbar-h:56px }
   .layout{grid-template-columns:var(--sidebar-w) minmax(0,1fr)}
+  [data-panel="closed"][data-view="read"] .layout{grid-template-columns:minmax(0,1fr)}
   .sidebar{position:sticky;top:0;height:100vh;height:100dvh;border-right:1px solid var(--hair)}
   .sidebar nav{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .main{display:block!important;padding:0 48px 120px}
   .main-inner{padding-top:calc(var(--topbar-h) + 28px)}
   [data-view="read"] .sidebar,[data-view="toc"] .main{display:block!important}
+  [data-panel="closed"][data-view="read"] .sidebar{display:none!important}
   .topbar{left:var(--sidebar-w);background:var(--canvas);-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 24px}
+  [data-panel="closed"][data-view="read"] .topbar{left:0}
   .topbar.is-scrolled{border-bottom-color:transparent}
   .progress{left:var(--sidebar-w);top:var(--topbar-h)}
+  [data-panel="closed"][data-view="read"] .progress{left:0}
   .btn-back{display:none}
+  .btn-panel{display:inline-flex}
   .reading-dock{left:var(--sidebar-w);background:linear-gradient(to top,var(--canvas) 62%,transparent)}
+  [data-panel="closed"][data-view="read"] .reading-dock{left:0}
   .to-top{right:28px;bottom:104px}
   .toast-root{bottom:120px}
 }
@@ -1132,7 +1135,6 @@ textarea{font:inherit;color:inherit}
   const KEY_LINE = 'reader.lineHeight';
   const KEY_MEASURE = 'reader.measure';
   const KEY_FONT_FAMILY = 'reader.fontFamily';
-  const KEY_PARA_NUM = 'reader.paraNum';
   const KEY_TOC_COMPACT = 'reader.tocCompact';
   const KEY_TOC = 'reader.tocScroll';
   const KEY_TOC_POS = 'reader.tocPosV2';
@@ -1151,7 +1153,7 @@ textarea{font:inherit;color:inherit}
   const OPT_LETTERS = ['A', 'B', 'C', 'D'];
   const BACKUP_KEYS = [
     KEY_THEME, KEY_FONT, KEY_FONT_SIZE, KEY_LINE, KEY_MEASURE, KEY_FONT_FAMILY,
-    KEY_PARA_NUM, KEY_TOC_COMPACT, KEY_PANEL, KEY_REVIEWS, KEY_MARKS, KEY_QUIZ,
+    KEY_TOC_COMPACT, KEY_PANEL, KEY_REVIEWS, KEY_MARKS, KEY_QUIZ,
     KEY_QUIZ_META, KEY_POS, KEY_LAST, KEY_RECITE, KEY_NOTES
   ];
 
@@ -1223,7 +1225,6 @@ textarea{font:inherit;color:inherit}
   let lineHeight = '1.76';
   let measurePref = 'standard';
   let fontFamilyPref = 'serif';
-  let paraNumbers = true;
   let tocCompact = true;
   let panelOpen = false; /* 阅读页目录默认收起，用户手动开合后记忆 */
   let overlayOpen = false;
@@ -1386,7 +1387,6 @@ textarea{font:inherit;color:inherit}
       if (MEASURES[ms]) measurePref = ms;
       const ff = safeGet(KEY_FONT_FAMILY);
       if (ff === 'serif' || ff === 'sans') fontFamilyPref = ff;
-      paraNumbers = safeGet(KEY_PARA_NUM) !== '0';
       tocCompact = safeGet(KEY_TOC_COMPACT) !== '0';
       const p = safeGet(KEY_PANEL);
       if (p === 'open') panelOpen = true;
@@ -1412,7 +1412,6 @@ textarea{font:inherit;color:inherit}
     root.style.setProperty('--font-reading', fontFamilyPref === 'sans' ? 'var(--font-ui)' : 'var(--font-serif)');
     root.style.setProperty('--font-body', fontFamilyPref === 'sans' ? 'var(--font-ui)' : 'var(--font-legacy)');
     root.setAttribute('data-font', fontSize <= 16 ? 's' : (fontSize >= 20 ? 'l' : 'm'));
-    root.setAttribute('data-paranum', paraNumbers ? 'on' : 'off');
     root.setAttribute('data-toc-compact', tocCompact ? '1' : '0');
   }
   function applyPanel() {
@@ -1459,7 +1458,6 @@ textarea{font:inherit;color:inherit}
     safeSet(KEY_LINE, lineHeight);
     safeSet(KEY_MEASURE, measurePref);
     safeSet(KEY_FONT_FAMILY, fontFamilyPref);
-    safeSet(KEY_PARA_NUM, paraNumbers ? '1' : '0');
     safeSet(KEY_TOC_COMPACT, tocCompact ? '1' : '0');
   }
   function schedulePrefsSave() {
@@ -1978,6 +1976,7 @@ textarea{font:inherit;color:inherit}
       const pos = scope.indexOf(e);
       topbarEl.innerHTML =
         '<button type="button" class="btn btn-back" data-act="back" aria-label="返回目录">' + icon('left') + '<span>目录</span></button>' +
+        '<button type="button" class="btn btn-panel" data-act="togglePanel" aria-label="打开或收起目录" aria-expanded="false">' + icon('menu') + '<span>目录</span></button>' +
         '<div class="bar-center"><span class="bar-count">' + (pos >= 0 ? (pos + 1) + ' / ' + scope.length : '') + '</span><span class="bar-essay">' + esc(e.title) + '</span></div>' +
         (e.quiz && e.quiz.length ? '<button type="button" class="btn btn-quiz-jump" data-act="jumpQuiz">练习</button>' : '') +
         '<button type="button" class="btn btn-mark" data-act="toggleMark" aria-pressed="' + isMarked(e.id) + '" aria-label="标为重点">' + icon('bookmark') + '</button>';
@@ -2148,6 +2147,10 @@ textarea{font:inherit;color:inherit}
       safeSet(KEY_PANEL, panelOpen ? 'open' : 'closed');
       applyPanel();
       if (panelOpen) requestAnimationFrame(revealCurrentToc);
+      else {
+        const b = topbarEl.querySelector('.btn-panel');
+        if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+      }
     }
   }
 
@@ -2822,7 +2825,6 @@ textarea{font:inherit;color:inherit}
     values[KEY_LINE] = lineHeight;
     values[KEY_MEASURE] = measurePref;
     values[KEY_FONT_FAMILY] = fontFamilyPref;
-    values[KEY_PARA_NUM] = paraNumbers ? '1' : '0';
     values[KEY_TOC_COMPACT] = tocCompact ? '1' : '0';
     values[KEY_PANEL] = panelOpen ? 'open' : 'closed';
     values[KEY_REVIEWS] = JSON.stringify(reviews);
@@ -2899,7 +2901,6 @@ textarea{font:inherit;color:inherit}
     const lh = str(KEY_LINE); if (lh && LINE_HEIGHTS.indexOf(lh) > -1) out[KEY_LINE] = lh;
     const ms = str(KEY_MEASURE); if (ms && MEASURES[ms]) out[KEY_MEASURE] = ms;
     const ff = str(KEY_FONT_FAMILY); if (ff === 'serif' || ff === 'sans') out[KEY_FONT_FAMILY] = ff;
-    const pn = str(KEY_PARA_NUM); if (pn === '0' || pn === '1') out[KEY_PARA_NUM] = pn;
     const tc = str(KEY_TOC_COMPACT); if (tc === '0' || tc === '1') out[KEY_TOC_COMPACT] = tc;
     const pp = str(KEY_PANEL); if (pp === 'open' || pp === 'closed') out[KEY_PANEL] = pp;
     try {
